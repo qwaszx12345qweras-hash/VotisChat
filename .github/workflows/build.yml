@@ -1,0 +1,29 @@
+name: Build VotisChat
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Install Leaf API
+        run: mvn install:install-file -Dfile=libs/leaf-api-1.21.11-R0.1-SNAPSHOT.jar -DgroupId=dev.leaf -DartifactId=leaf-api -Dversion=1.21.11-R0.1-SNAPSHOT -Dpackaging=jar
+
+      - name: Build with Maven
+        run: mvn -B clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: VotisChat
+          path: target/VotisChat.jar
